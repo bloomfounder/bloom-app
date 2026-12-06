@@ -1,23 +1,181 @@
-🌸 Bloom
-Grow your money. Grow your dreams.
 
-Bloom is a fun, friendly money-saving app designed especially for tweens.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bloom 🌸</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #fff8fb;
+  color: #385344;
+}
+header {
+  background: #e6f3e9;
+  padding: 25px;
+  text-align: center;
+}
+.logo {
+  font-size: 36px;
+  font-weight: bold;
+  color: #568568;
+}
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 22px;
+}
+h1 { color: #568568; }
+.card {
+  background: white;
+  border-radius: 20px;
+  padding: 22px;
+  margin: 18px 0;
+  box-shadow: 0 4px 15px #e9dfe5;
+}
+.balance {
+  background: #e6f3e9;
+  text-align: center;
+}
+.amount {
+  font-size: 42px;
+  font-weight: bold;
+  color: #568568;
+}
+button {
+  background: #75a985;
+  color: white;
+  border: none;
+  padding: 13px 19px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 15px;
+}
+input {
+  padding: 12px;
+  border: 1px solid #d7e5da;
+  border-radius: 10px;
+  margin: 6px 0;
+  width: 100%;
+}
+.goal {
+  background: #fff0f5;
+  padding: 15px;
+  border-radius: 15px;
+  margin-top: 12px;
+}
+.bar {
+  height: 12px;
+  background: #eadfe5;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.progress {
+  height: 100%;
+  background: #75a985;
+  width: 0%;
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🌸 bloom</div>
+  <p>Grow your money. Grow your dreams.</p>
+</header>
+<main>
+  <h1>Hey, superstar! 💗</h1>
+  <p>Every little penny helps you grow.</p>
+  <div class="card balance">
+    <h3>🌱 YOUR SAVINGS</h3>
+    <div class="amount" id="balance">£0.00</div>
+    <p>Your savings journey starts here!</p>
+  </div>
+  <div class="card">
+    <h2>🌷 My savings goals</h2>
+    <input id="goalName" placeholder="What are you saving for?">
+    <input id="goalTarget" type="number" min="0.01" step="0.01" placeholder="Target amount (£)">
+    <button onclick="addGoal()">Add my goal +</button>
+    <div id="goals"></div>
+  </div>
+  <div class="card">
+    <h2>💰 Add to your savings</h2>
+    <input id="deposit" type="number" min="0.01" step="0.01" placeholder="Amount (£)">
+    <button onclick="saveMoney()">Save money!</button>
+  </div>
+  <div class="card">
+    <h2>🌼 Bloom's little tip</h2>
+    <p>A little saving regularly can help you reach your biggest dreams!</p>
+  </div>
+</main>
+<script>
+let balance = Number(localStorage.getItem("bloomBalance")) || 0;
+let goals = JSON.parse(localStorage.getItem("bloomGoals") || "[]");
 
-💗 Our mission
-
-To help young people learn how to save money, set goals and build healthy money habits.
-
-🌱 Planned features
-
-Personal savings goals
-Track how much money you've saved
-Fun savings challenges
-Money-saving tips
-Progress tracking
-Rewards for reaching goals
-🎨 Our style
-
-Soft pastel colours
-Fresh greens and pinks
-Cute, friendly illustrationsSimple and easy-to-use design
-Small savings. Big dreams. 🌷
+function update() {
+  document.getElementById("balance").textContent = "£" + balance.toFixed(2);
+  document.getElementById("goals").innerHTML = "";
+  goals.forEach((goal, index) => {
+    const percent = Math.min(100, goal.saved / goal.target * 100);
+    const item = document.createElement("div");
+    item.className = "goal";
+    const title = document.createElement("h3");
+    title.textContent = "🌸 " + goal.name;
+    const details = document.createElement("p");
+    details.textContent = "£" + goal.saved.toFixed(2) + " saved of £" + goal.target.toFixed(2);
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    const progress = document.createElement("div");
+    progress.className = "progress";
+    progress.style.width = percent + "%";
+    bar.appendChild(progress);
+    item.append(title, details, bar);
+    const add = document.createElement("button");
+    add.textContent = "Add £1 to goal";
+    add.onclick = () => {
+      if (balance >= 1) {
+        balance -= 1;
+        goal.saved += 1;
+        persist();
+      } else {
+        alert("Add some savings first! 🌱");
+      }
+    };
+    item.appendChild(add);
+    document.getElementById("goals").appendChild(item);
+  });
+}
+function persist() {
+  localStorage.setItem("bloomBalance", balance);
+  localStorage.setItem("bloomGoals", JSON.stringify(goals));
+  update();
+}
+function saveMoney() {
+  const amount = Number(document.getElementById("deposit").value);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("Please enter a valid amount!");
+    return;
+  }
+  balance += amount;
+  document.getElementById("deposit").value = "";
+  persist();
+}
+function addGoal() {
+  const name = document.getElementById("goalName").value.trim();
+  const target = Number(document.getElementById("goalTarget").value);
+  if (!name || !Number.isFinite(target) || target <= 0) {
+    alert("Please enter a goal and a target amount!");
+    return;
+  }
+  goals.push({name, target, saved: 0});
+  document.getElementById("goalName").value = "";
+  document.getElementById("goalTarget").value = "";
+  persist();
+}
+update();
+</script>
+</body>
+</html>
